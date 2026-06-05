@@ -39,6 +39,7 @@ RUN set -eux; \
         python3 \
         python3-pip \
         git \
+        openssh-client \
         libicu76 \
         libc6:amd64 \
         libcrypt1:amd64 \
