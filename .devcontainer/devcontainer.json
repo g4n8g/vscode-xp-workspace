@@ -10,6 +10,13 @@
 	"workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind,consistency=cached",
 	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
 	"remoteUser": "coder",
+	"mounts": [
+		"source=${localEnv:HOME}/.gitconfig,target=/home/coder/.gitconfig,type=bind,readonly",
+		"source=${localEnv:SSH_AUTH_SOCK},target=/tmp/ssh-agent,type=bind"
+	],
+	"remoteEnv": {
+		"SSH_AUTH_SOCK": "/tmp/ssh-agent"
+	},
 	"forwardPorts": [8080],
 	"portsAttributes": {
 		"8080": {
