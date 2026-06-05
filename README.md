@@ -64,6 +64,7 @@ DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose up --build
 - Настраивает `xpConfig.outputDirectoryPath` на `/tmp/vscode-xp`.
 - Пробрасывает порт `8080`, на котором доступен `code-server`, если он нужен для отладки.
 - Монтирует текущую папку проекта в контейнер как `/workspaces/vscode-xp-workspace`.
+- Пробрасывает `~/.gitconfig` и SSH agent хоста, чтобы Git внутри контейнера использовал ваши имя, email и SSH-подпись коммитов.
 
 #### Как работать с правилами
 
@@ -76,6 +77,46 @@ Dev Containers открывает текущую папку репозитори
    - `xpConfig.outputDirectoryPath`: `/tmp/vscode-xp`
 
 Если вы хотите работать с внешней базой правил, откройте её как отдельную папку в VSCode или добавьте в multi-root workspace. Важно, чтобы файлы правил были доступны внутри контейнера; для этого можно использовать bind-mount в `docker-compose.yml` или настройки `workspaceMount` в `.devcontainer/devcontainer.json`.
+
+#### Подпись коммитов в контейнере
+
+Dev Container не копирует приватные ключи внутрь образа. Вместо этого он:
+
+- монтирует `~/.gitconfig` хоста в `/home/coder/.gitconfig` только для чтения;
+- пробрасывает SSH agent хоста в контейнер как `/tmp/ssh-agent`;
+- задаёт `SSH_AUTH_SOCK=/tmp/ssh-agent` для процессов внутри контейнера.
+
+Такой режим рассчитан на SSH-подпись коммитов. На хосте должны быть настроены параметры Git:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global gpg.format ssh
+git config --global commit.gpgsign true
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+```
+
+Перед открытием Dev Container убедитесь, что SSH agent запущен и ключ добавлен:
+
+```bash
+ssh-add -l
+```
+
+Если агент не видит ключ, добавьте его на хосте:
+
+```bash
+ssh-add ~/.ssh/id_ed25519
+```
+
+После подключения к контейнеру можно проверить подпись тестовым коммитом или командой:
+
+```bash
+git config --global --get gpg.format
+git config --global --get user.signingkey
+ssh-add -l
+```
+
+Если вы используете GPG-подпись вместо SSH-подписи, потребуется отдельно пробрасывать `gpg-agent` и сокеты GPG. Текущая конфигурация этого не делает намеренно, чтобы не переносить секреты и не завязываться на разные пути GPG agent в macOS, Linux и Windows.
 
 #### Особенности на macOS и Apple Silicon
 
